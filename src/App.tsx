@@ -16,7 +16,9 @@ import {
   AlertCircle,
   Users,
   X,
-  UserCheck
+  UserCheck,
+  Heart,
+  Play
 } from 'lucide-react';
 
 // --- Types ---
@@ -35,10 +37,10 @@ const TEAM_MEMBERS: TeamMember[] = [
     initials: "PP"
   },
   {
-    name: "Bhadoriya Gaurav",
+    name: "Gaurav Bhadoriya",
     role: "Embedded Systems Lead",
     contribution: "Architected the C++ firmware logic and developed the high-precision circuit schematics for sensor integration.",
-    initials: "BG"
+    initials: "GB"
   },
   {
     name: "Mohannad Hirasomi",
@@ -63,33 +65,25 @@ const HARDWARE_COMPONENTS: ComponentInfo[] = [
     id: 'arduino',
     name: 'Arduino Uno R3',
     icon: <Cpu className="w-8 h-8" />,
-    specs: ['Microcontroller: ATmega328P', 'Operating Voltage: 5V', 'Input Voltage: 7-12V'],
-    description: 'The brain of the operation, handling sensor input and logic timing with high precision.',
-    imageUrl: 'https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&q=80&w=800'
+    specs: ['Microcontroller: ATmega328P', 'Operating Voltage: 5V', 'Digital I/O Pins: 14'],
+    description: 'The high-performance industrial brain of the project, handling logic and timing with sub-microsecond precision.',
+    imageUrl: 'https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&q=80&w=1000'
   },
   {
     id: 'ultrasonic',
-    name: 'Ultrasonic Sensor',
+    name: 'HC-SR04 Sensor',
     icon: <Waves className="w-8 h-8" />,
-    specs: ['Model: HC-SR04', 'Ranging Distance: 2cm – 400cm', 'Effectual Angle: < 15°'],
-    description: 'Detects presence and distance to trigger the reaction sequence and measure timing.',
-    imageUrl: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&q=80&w=800'
+    specs: ['Range: 2cm – 400cm', 'Resolution: 0.3cm', 'Effectual Angle: < 15°'],
+    description: 'Precision ultrasonic transducer that measures timing by bouncing high-frequency sound waves off a target.',
+    imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1000'
   },
   {
     id: 'display',
-    name: 'LCD 16x2 Display',
+    name: '16x2 I2C LCD',
     icon: <Monitor className="w-8 h-8" />,
-    specs: ['Type: I2C Interface', 'Resolution: 16 characters x 2 lines', 'Backlight: Blue/White'],
-    description: 'Provides on-device real-time feedback for the reaction time and diagnostic status.',
-    imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800'
-  },
-  {
-    id: 'breadboard',
-    name: 'Prototyping Kit',
-    icon: <Layers className="w-8 h-8" />,
-    specs: ['Breadboard: 830 Points', 'LED Indicators: 5mm High-Bright', 'Jumpers: Male-to-Male'],
-    description: 'Enables seamless modular connectivity between the controller and peripherals.',
-    imageUrl: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&q=80&w=800'
+    specs: ['Interface: I2C Serial', 'Capacity: 32 Characters', 'Backlight: High Contrast Blue'],
+    description: 'High-contrast character display providing physical feedback of the reaction metrics and system logs.',
+    imageUrl: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&q=80&w=1000'
   }
 ];
 
@@ -113,56 +107,59 @@ const TeamModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 translate-z-0">
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/90 backdrop-blur-xl cursor-not-allowed"
+            className="absolute inset-0 bg-black/95 backdrop-blur-xl cursor-not-allowed"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative w-full max-w-2xl bg-zinc-900 border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+            exit={{ opacity: 0, scale: 0.95, y: 30 }}
+            className="relative w-full max-w-3xl bg-zinc-900 border border-white/10 rounded-[2.5rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] flex flex-col max-h-[90vh]"
           >
-            <div className="absolute top-4 right-4 z-10">
+            <div className="absolute top-6 right-6 z-20">
               <button 
                 onClick={onClose}
-                className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:scale-110 active:scale-95 transition-all text-white cursor-pointer"
+                className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:scale-110 active:scale-95 transition-all text-white cursor-pointer group"
                 aria-label="Close Modal"
               >
-                <X className="w-6 h-6" />
+                <X className="w-6 h-6 group-hover:rotate-90 transition-transform duration-300" />
               </button>
             </div>
 
-            <div className="p-8 md:p-12 overflow-y-auto no-scrollbar">
-              <div className="flex items-center justify-between mb-10 pr-12">
-                <div>
-                  <h2 className="text-3xl font-bold tracking-tight mb-2">Development Team</h2>
-                  <p className="text-zinc-500 font-mono text-xs uppercase tracking-widest">The minds behind Time Reaction</p>
-                </div>
+            <div className="p-8 md:p-12 overflow-y-auto no-scrollbar scroll-smooth">
+              <div className="mb-12 pr-12">
+                <h2 className="text-4xl font-bold tracking-tighter mb-3 bg-gradient-to-r from-white to-zinc-500 bg-clip-text text-transparent">
+                  The Engineering Team
+                </h2>
+                <p className="text-blue-500 font-mono text-[10px] uppercase tracking-[0.3em]">Precision Hardware x Modern Software</p>
               </div>
 
-              <div className="space-y-6">
+              <div className="grid gap-6">
                 {TEAM_MEMBERS.map((member, i) => (
                   <motion.div 
                     key={member.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="group flex flex-col sm:flex-row gap-6 p-6 rounded-2xl bg-white/5 border border-transparent hover:border-blue-500/30 hover:bg-blue-500/5 transition-all duration-300"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.15 }}
+                    className="group relative flex flex-col md:flex-row gap-8 p-8 rounded-3xl bg-white/5 border border-white/5 hover:border-blue-500/30 hover:bg-blue-500/[0.02] transition-all duration-500"
                   >
-                    <div className="w-16 h-16 rounded-xl bg-zinc-800 flex-shrink-0 flex items-center justify-center text-xl font-bold text-zinc-400 group-hover:text-blue-400 group-hover:bg-zinc-700 transition-colors">
-                      {member.initials}
+                    <div className="w-20 h-20 rounded-2xl bg-zinc-800 flex-shrink-0 flex items-center justify-center text-3xl font-bold text-zinc-600 group-hover:text-blue-500 group-hover:bg-zinc-700 transition-all duration-500 shadow-xl overflow-hidden relative">
+                      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="relative">{member.initials}</span>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold mb-1">{member.name}</h3>
-                      <div className="inline-block px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-mono mb-3 uppercase tracking-wider">
-                        {member.role}
+                    <div className="flex-grow">
+                      <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-3">
+                        <h3 className="text-xl font-bold tracking-tight">{member.name}</h3>
+                        <div className="inline-flex px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[9px] font-mono whitespace-nowrap self-start md:self-auto">
+                          {member.role}
+                        </div>
                       </div>
-                      <p className="text-zinc-400 text-sm leading-relaxed">
+                      <p className="text-zinc-500 text-sm leading-relaxed group-hover:text-zinc-400 transition-colors">
                         {member.contribution}
                       </p>
                     </div>
@@ -170,12 +167,13 @@ const TeamModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
                 ))}
               </div>
 
-              <div className="mt-10 pt-8 border-t border-white/5 text-center">
+              <div className="mt-12 pt-8 border-t border-white/5 text-center">
                 <button 
                   onClick={onClose}
-                  className="px-6 py-2 bg-white text-black rounded-lg text-sm font-bold hover:bg-blue-500 hover:text-white transition-all flex items-center gap-2 mx-auto"
+                  className="px-10 py-4 bg-white text-black rounded-2xl font-bold hover:bg-blue-500 hover:text-white hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center gap-2 mx-auto"
                 >
-                  <ArrowRight className="w-4 h-4 rotate-180" /> Back to Dashboard
+                  Return to Project
+                  <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -231,7 +229,7 @@ const Hero = ({ onShowTeam }: { onShowTeam: () => void }) => (
           </span>
           IOT Project Showcase
         </div>
-        <h1 className="text-6xl md:text-8xl font-bold tracking-tighter leading-none mb-6">
+        <h1 className="text-6xl md:text-8xl font-bold tracking-tighter leading-none mb-6 text-white">
           PRECISION <br />
           <span className="text-blue-500 underline decoration-blue-500/30 underline-offset-8">REACTION</span>
         </h1>
@@ -250,7 +248,7 @@ const Hero = ({ onShowTeam }: { onShowTeam: () => void }) => (
           </button>
           <a 
             href="#visualization"
-            className="px-6 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl flex items-center gap-2 hover:bg-white/10 transition-all"
+            className="px-6 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl flex items-center gap-2 hover:bg-white/10 transition-all font-sans"
           >
             <Zap className="w-5 h-5 text-blue-500" />
             Try Live Demo
@@ -328,13 +326,13 @@ const ComponentCard = ({ component, index }: { component: ComponentInfo; index: 
     className="group p-0 rounded-3xl bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 transition-all duration-500 flex flex-col h-full overflow-hidden"
     id={component.id}
   >
-    <div className="relative h-48 overflow-hidden bg-zinc-800">
+    <div className="relative h-48 overflow-hidden bg-white/5 flex items-center justify-center p-6">
       {component.imageUrl ? (
         <img 
           src={component.imageUrl} 
           alt={component.name}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100"
+          className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
@@ -343,7 +341,7 @@ const ComponentCard = ({ component, index }: { component: ComponentInfo; index: 
           </div>
         </div>
       )}
-      <div className="absolute top-4 left-4 p-2 rounded-lg bg-black/50 backdrop-blur-md border border-white/10">
+      <div className="absolute top-4 left-4 p-2 rounded-lg bg-black/50 backdrop-blur-md border border-white/10 z-10">
         <div className="text-blue-400">
           {component.icon}
         </div>
@@ -351,7 +349,7 @@ const ComponentCard = ({ component, index }: { component: ComponentInfo; index: 
     </div>
     
     <div className="p-6 flex flex-col flex-grow">
-      <h3 className="text-xl font-bold mb-3 group-hover:text-blue-400 transition-colors">{component.name}</h3>
+      <h3 className="text-xl font-bold mb-3 group-hover:text-blue-400 transition-colors uppercase tracking-tight">{component.name}</h3>
       <p className="text-zinc-500 text-sm mb-6 flex-grow leading-relaxed">{component.description}</p>
       
       <div className="space-y-2 pt-4 border-t border-zinc-800">
@@ -562,7 +560,7 @@ const AppMockup = () => {
                       <div className="mt-8 flex justify-between items-center mb-8">
                         <div>
                           <div className="text-[10px] text-zinc-500 uppercase font-mono">Profile Dashboard</div>
-                          <div className="text-lg font-bold">Thakur Vikas</div>
+                          <div className="text-lg font-bold">Gaurav Bhadoriya</div>
                         </div>
                         <div className="w-10 h-10 rounded-full bg-zinc-800 overflow-hidden border border-white/10" />
                       </div>
@@ -642,6 +640,85 @@ const scoreWithTrend = (speed: number, data: number[]) => {
         {isBetter ? '↑ Improving' : '• Stable'}
       </div>
     </>
+  );
+};
+
+const VideoSection = () => {
+  return (
+    <section className="py-24 px-6 bg-zinc-950 relative overflow-hidden" id="video">
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2" />
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col items-center text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-[10px] font-mono mb-4 uppercase tracking-[0.2em]">
+            <Play className="w-3 h-3 fill-current" />
+            Project Showcase
+          </div>
+          <h2 className="text-4xl md:text-6xl font-bold tracking-tighter mb-6">
+            WATCH THE <span className="text-blue-500 italic">DEMO</span>
+          </h2>
+          <p className="text-zinc-500 text-lg max-w-2xl leading-relaxed">
+            Experience the full potential of our hardware-to-cloud ecosystem. Click below to view the working demonstration in high-resolution.
+          </p>
+        </div>
+
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          className="relative group outline outline-1 outline-white/10 rounded-[2.5rem] overflow-hidden bg-zinc-900 aspect-video shadow-2xl"
+        >
+          <video 
+            autoPlay 
+            muted 
+            loop 
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover opacity-60 transition-transform duration-1000 group-hover:scale-105"
+          >
+            <source src="https://videos.pexels.com/video-files/3129671/3129671-uhd_3840_2160_30fps.mp4" type="video/mp4" />
+          </video>
+          
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+          
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              className="absolute top-6 right-6 px-3 py-1 bg-blue-500 rounded-full text-[10px] font-bold text-white shadow-lg animate-pulse"
+            >
+              EXTERNAL SHOWCASE
+            </motion.div>
+
+            <a 
+              href="https://play.google.com/store" 
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-24 h-24 rounded-full bg-blue-500/90 backdrop-blur-sm text-white flex items-center justify-center shadow-[0_0_50px_rgba(59,130,246,0.5)] z-10 group/btn relative cursor-pointer"
+            >
+              <div className="absolute inset-0 rounded-full bg-blue-500 animate-ping opacity-20" />
+              <Play className="w-10 h-10 fill-current ml-1" />
+            </a>
+            <div className="mt-8 text-center px-6">
+              <h4 className="text-xl font-bold tracking-tight mb-2">Redirect to Full Demo</h4>
+              <p className="text-zinc-400 text-sm font-mono uppercase tracking-widest">Opening External Source • 4K Resolution</p>
+            </div>
+          </div>
+
+          <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between pointer-events-none">
+            <div className="flex items-center gap-4">
+               <div className="flex flex-col">
+                 <div className="text-[10px] text-blue-500 font-mono">SIGNAL_STRENGTH</div>
+                 <div className="flex gap-0.5 mt-1">
+                   {[1,2,3,4,5].map(i => <div key={i} className="w-1 h-2 bg-blue-500/50 rounded-full" />)}
+                 </div>
+               </div>
+            </div>
+            <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+              Encryption: 256-bit AES
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
   );
 };
 
@@ -757,7 +834,7 @@ const Footer = () => (
         <span className="font-mono text-xs uppercase tracking-widest">Time Reaction x Arduino</span>
       </div>
       <div className="text-zinc-600 text-[10px] font-mono uppercase tracking-[0.2em]">
-        © 2026 Developed by Thakur Vikas • IoT Prototyping Finalist
+        © 2026 Developed by Gaurav Bhadoriya • IoT Prototyping Finalist
       </div>
       <div className="flex gap-6 uppercase font-mono text-[10px] tracking-widest">
         <a href="#" className="hover:text-blue-500">Github</a>
@@ -767,6 +844,7 @@ const Footer = () => (
     </div>
   </footer>
 );
+
 
 export default function App() {
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
@@ -778,6 +856,7 @@ export default function App() {
       <Hero onShowTeam={() => setIsTeamModalOpen(true)} />
       <SpecsGrid />
       <ProcessSection />
+      <VideoSection />
       <AppMockup />
       
       <section className="py-24 px-6">
@@ -801,6 +880,25 @@ export default function App() {
              </button>
            </div>
         </div>
+      </section>
+
+      <section className="py-24 px-6 md:px-12 bg-zinc-950 flex flex-col items-center">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="p-8 rounded-[2rem] bg-zinc-900 border border-white/5 shadow-2xl flex flex-col items-center gap-4 text-center max-w-lg"
+        >
+          <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center text-blue-500 font-bold text-2xl border border-blue-500/20 shadow-[0_0_20px_rgba(59,130,246,0.1)]">
+            SAL
+          </div>
+          <div>
+            <h3 className="text-2xl font-bold text-white mb-2 tracking-tight">SAL Institute of Technology and Research</h3>
+            <p className="text-blue-500 font-mono text-[10px] uppercase tracking-[0.3em]">(SALITER)</p>
+          </div>
+          <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mt-4" />
+          <p className="text-zinc-500 text-xs italic mt-2">Ahmedabad, Gujarat</p>
+        </motion.div>
       </section>
 
       <Footer />
