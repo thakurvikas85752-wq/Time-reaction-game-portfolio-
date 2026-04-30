@@ -43,7 +43,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     initials: "GB"
   },
   {
-    name: "Mohannad Hirasomi",
+    name: "Mohannad Hasroumi",
     role: "Principal Design Director",
     contribution: "Defined the visual language of the mobile application and handled the ergonomic design of the physical interface.",
     initials: "MH"
