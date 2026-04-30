@@ -13,10 +13,41 @@ import {
   Code,
   Info,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Users,
+  X,
+  UserCheck
 } from 'lucide-react';
 
 // --- Types ---
+interface TeamMember {
+  name: string;
+  role: string;
+  contribution: string;
+  initials: string;
+}
+
+const TEAM_MEMBERS: TeamMember[] = [
+  {
+    name: "Patel Pari",
+    role: "Hardware Systems Architect",
+    contribution: "Led the physical fabrication and structural assembly of the IoT module, ensuring modular efficiency.",
+    initials: "PP"
+  },
+  {
+    name: "Bhadoriya Gaurav",
+    role: "Embedded Systems Lead",
+    contribution: "Architected the C++ firmware logic and developed the high-precision circuit schematics for sensor integration.",
+    initials: "BG"
+  },
+  {
+    name: "Mohannad Hirasomi",
+    role: "Principal Design Director",
+    contribution: "Defined the visual language of the mobile application and handled the ergonomic design of the physical interface.",
+    initials: "MH"
+  }
+];
+
 interface ComponentInfo {
   id: string;
   name: string;
@@ -59,20 +90,119 @@ const HARDWARE_COMPONENTS: ComponentInfo[] = [
 
 // --- Components ---
 
-const Header = () => (
+const TeamModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleEsc);
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [isOpen, onClose]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-black/90 backdrop-blur-xl cursor-not-allowed"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            className="relative w-full max-w-2xl bg-zinc-900 border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+          >
+            <div className="absolute top-4 right-4 z-10">
+              <button 
+                onClick={onClose}
+                className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:scale-110 active:scale-95 transition-all text-white cursor-pointer"
+                aria-label="Close Modal"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="p-8 md:p-12 overflow-y-auto no-scrollbar">
+              <div className="flex items-center justify-between mb-10 pr-12">
+                <div>
+                  <h2 className="text-3xl font-bold tracking-tight mb-2">Development Team</h2>
+                  <p className="text-zinc-500 font-mono text-xs uppercase tracking-widest">The minds behind Time Reaction</p>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {TEAM_MEMBERS.map((member, i) => (
+                  <motion.div 
+                    key={member.name}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="group flex flex-col sm:flex-row gap-6 p-6 rounded-2xl bg-white/5 border border-transparent hover:border-blue-500/30 hover:bg-blue-500/5 transition-all duration-300"
+                  >
+                    <div className="w-16 h-16 rounded-xl bg-zinc-800 flex-shrink-0 flex items-center justify-center text-xl font-bold text-zinc-400 group-hover:text-blue-400 group-hover:bg-zinc-700 transition-colors">
+                      {member.initials}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold mb-1">{member.name}</h3>
+                      <div className="inline-block px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-mono mb-3 uppercase tracking-wider">
+                        {member.role}
+                      </div>
+                      <p className="text-zinc-400 text-sm leading-relaxed">
+                        {member.contribution}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="mt-10 pt-8 border-t border-white/5 text-center">
+                <button 
+                  onClick={onClose}
+                  className="px-6 py-2 bg-white text-black rounded-lg text-sm font-bold hover:bg-blue-500 hover:text-white transition-all flex items-center gap-2 mx-auto"
+                >
+                  <ArrowRight className="w-4 h-4 rotate-180" /> Back to Dashboard
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const Header = ({ onShowTeam }: { onShowTeam: () => void }) => (
   <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/50 backdrop-blur-md">
     <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 bg-blue-500 rounded flex items-center justify-center">
           <Zap className="text-white w-5 h-5 fill-current" />
         </div>
-        <span className="font-mono font-bold tracking-tighter text-xl">TIME REACTION</span>
+        <span className="font-mono font-bold tracking-tighter text-xl text-white">TIME REACTION</span>
       </div>
-      <nav className="hidden md:flex gap-8 items-center text-xs font-mono uppercase tracking-widest text-zinc-400">
-        <a href="#hardware" className="hover:text-blue-400 transition-colors">Hardware</a>
-        <a href="#software" className="hover:text-blue-400 transition-colors">Software</a>
-        <a href="#visualization" className="hover:text-blue-400 transition-colors">Visualization</a>
-        <button className="px-4 py-2 bg-white text-black rounded hover:bg-blue-500 hover:text-white transition-all duration-300">
+      <nav className="flex gap-4 md:gap-8 items-center text-[10px] md:text-xs font-mono uppercase tracking-widest text-zinc-400">
+        <div className="hidden md:flex gap-8 items-center">
+          <a href="#hardware" className="hover:text-blue-400 transition-colors">Hardware</a>
+          <a href="#software" className="hover:text-blue-400 transition-colors">Software</a>
+          <a href="#visualization" className="hover:text-blue-400 transition-colors">Visualization</a>
+        </div>
+        <button 
+          onClick={onShowTeam}
+          className="flex items-center gap-1.5 md:gap-2 text-white hover:text-blue-400 transition-colors cursor-pointer bg-white/5 px-3 py-1.5 rounded-full border border-white/10"
+        >
+          <Users className="w-3.5 h-3.5 md:w-4 md:h-4" /> <span className="md:inline">Team</span>
+        </button>
+        <button className="hidden sm:block px-4 py-2 bg-white text-black rounded hover:bg-blue-500 hover:text-white transition-all duration-300">
           Case Study
         </button>
       </nav>
@@ -80,7 +210,7 @@ const Header = () => (
   </header>
 );
 
-const Hero = () => (
+const Hero = ({ onShowTeam }: { onShowTeam: () => void }) => (
   <section className="pt-32 pb-20 px-6 overflow-hidden relative">
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.1),transparent_70%)] pointer-events-none" />
     <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
@@ -104,6 +234,24 @@ const Hero = () => (
           An IoT solution designed to measure human reflexes using ultrasonic detection, 
           synced with an Arduino Uno R3 for microsecond-level accuracy and a cloud-integrated mobile dashboard.
         </p>
+        
+        <div className="flex flex-wrap gap-4 mb-10">
+          <button 
+            onClick={onShowTeam}
+            className="px-6 py-4 bg-blue-500 text-white font-bold rounded-2xl flex items-center gap-2 hover:bg-blue-600 hover:scale-105 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+          >
+            <Users className="w-5 h-5" />
+            Meet the Team
+          </button>
+          <a 
+            href="#visualization"
+            className="px-6 py-4 bg-white/5 border border-white/10 text-white font-bold rounded-2xl flex items-center gap-2 hover:bg-white/10 transition-all"
+          >
+            <Zap className="w-5 h-5 text-blue-500" />
+            Try Live Demo
+          </a>
+        </div>
+
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-white/10">
             <Cpu className="text-blue-500" />
@@ -197,7 +345,7 @@ const ReactionGame = ({ onComplete }: { onComplete: (time: number) => void }) =>
   const [gameState, setGameState] = useState<'idle' | 'waiting' | 'active' | 'result' | 'cheated'>('idle');
   const [startTime, setStartTime] = useState(0);
   const [resultTime, setResultTime] = useState(0);
-  const timerRef = React.useRef<NodeJS.Timeout>(null);
+  const timerRef = React.useRef<any>(null);
 
   const startTest = () => {
     setGameState('waiting');
@@ -596,10 +744,13 @@ const Footer = () => (
 );
 
 export default function App() {
+  const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-black text-white selection:bg-blue-500 selection:text-white font-sans scroll-smooth">
-      <Header />
-      <Hero />
+      <Header onShowTeam={() => setIsTeamModalOpen(true)} />
+      <TeamModal isOpen={isTeamModalOpen} onClose={() => setIsTeamModalOpen(false)} />
+      <Hero onShowTeam={() => setIsTeamModalOpen(true)} />
       <SpecsGrid />
       <ProcessSection />
       <AppMockup />
@@ -609,15 +760,19 @@ export default function App() {
            <Zap className="w-12 h-12 mx-auto mb-6 text-white animate-pulse" />
            <h2 className="text-4xl font-bold mb-6 tracking-tight">Ready to test your reflexes?</h2>
            <p className="text-blue-100 mb-8 max-w-lg mx-auto">
-             Download the project schematic and firmware source code to build your own reaction timer using Arduino Uno R3.
+             Collaborate with our team or get the firmware source code to build your own reaction timer using Arduino Uno R3.
            </p>
            <div className="flex flex-wrap justify-center gap-4">
              <button className="px-8 py-4 bg-white text-blue-600 font-bold rounded-2xl flex items-center gap-2 hover:scale-105 transition-transform">
                <ArrowRight className="w-5 h-5" />
                Get Source Code
              </button>
-             <button className="px-8 py-4 bg-black text-white font-bold rounded-2xl hover:bg-white/10 transition-colors">
-               View Wiring Diagram
+             <button 
+               onClick={() => setIsTeamModalOpen(true)}
+               className="px-8 py-4 bg-black text-white font-bold rounded-2xl hover:bg-white/10 transition-colors flex items-center gap-2"
+             >
+               <Users className="w-4 h-4" />
+               Meet the Team
              </button>
            </div>
         </div>
