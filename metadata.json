@@ -1,0 +1,6 @@
+{
+  "name": "Time Reaction IoT Portfolio",
+  "description": "A technical showcase of an IoT-based reaction timer project featuring Arduino Uno R3, ultrasonic sensors, and real-time mobile data visualization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
