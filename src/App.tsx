@@ -54,6 +54,7 @@ interface ComponentInfo {
   icon: React.ReactNode;
   specs: string[];
   description: string;
+  imageUrl?: string;
 }
 
 // --- Constants ---
@@ -63,28 +64,32 @@ const HARDWARE_COMPONENTS: ComponentInfo[] = [
     name: 'Arduino Uno R3',
     icon: <Cpu className="w-8 h-8" />,
     specs: ['Microcontroller: ATmega328P', 'Operating Voltage: 5V', 'Input Voltage: 7-12V'],
-    description: 'The brain of the operation, handling sensor input and logic timing with high precision.'
+    description: 'The brain of the operation, handling sensor input and logic timing with high precision.',
+    imageUrl: 'https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: 'ultrasonic',
     name: 'Ultrasonic Sensor',
     icon: <Waves className="w-8 h-8" />,
     specs: ['Model: HC-SR04', 'Ranging Distance: 2cm – 400cm', 'Effectual Angle: < 15°'],
-    description: 'Detects presence and distance to trigger the reaction sequence and measure timing.'
+    description: 'Detects presence and distance to trigger the reaction sequence and measure timing.',
+    imageUrl: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: 'display',
     name: 'LCD 16x2 Display',
     icon: <Monitor className="w-8 h-8" />,
     specs: ['Type: I2C Interface', 'Resolution: 16 characters x 2 lines', 'Backlight: Blue/White'],
-    description: 'Provides on-device real-time feedback for the reaction time and diagnostic status.'
+    description: 'Provides on-device real-time feedback for the reaction time and diagnostic status.',
+    imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800'
   },
   {
     id: 'breadboard',
     name: 'Prototyping Kit',
     icon: <Layers className="w-8 h-8" />,
     specs: ['Breadboard: 830 Points', 'LED Indicators: 5mm High-Bright', 'Jumpers: Male-to-Male'],
-    description: 'Enables seamless modular connectivity between the controller and peripherals.'
+    description: 'Enables seamless modular connectivity between the controller and peripherals.',
+    imageUrl: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&q=80&w=800'
   }
 ];
 
@@ -320,23 +325,43 @@ const ComponentCard = ({ component, index }: { component: ComponentInfo; index: 
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
     transition={{ delay: index * 0.1 }}
-    className="group p-6 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 transition-all duration-500 flex flex-col h-full"
+    className="group p-0 rounded-3xl bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 transition-all duration-500 flex flex-col h-full overflow-hidden"
     id={component.id}
   >
-    <div className="w-16 h-16 rounded-xl bg-zinc-800 flex items-center justify-center mb-6 group-hover:bg-blue-500 transition-colors duration-500 shadow-inner">
-      <div className="text-zinc-400 group-hover:text-white transition-colors duration-500">
-        {component.icon}
+    <div className="relative h-48 overflow-hidden bg-zinc-800">
+      {component.imageUrl ? (
+        <img 
+          src={component.imageUrl} 
+          alt={component.name}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
+          <div className="text-zinc-600 group-hover:text-blue-500 transition-colors duration-500">
+            {component.icon}
+          </div>
+        </div>
+      )}
+      <div className="absolute top-4 left-4 p-2 rounded-lg bg-black/50 backdrop-blur-md border border-white/10">
+        <div className="text-blue-400">
+          {component.icon}
+        </div>
       </div>
     </div>
-    <h3 className="text-xl font-bold mb-3">{component.name}</h3>
-    <p className="text-zinc-500 text-sm mb-6 flex-grow">{component.description}</p>
-    <div className="space-y-2 pt-4 border-t border-zinc-800">
-      {component.specs.map((spec, i) => (
-        <div key={i} className="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
-          <CheckCircle2 className="w-3 h-3 text-blue-500" />
-          {spec}
-        </div>
-      ))}
+    
+    <div className="p-6 flex flex-col flex-grow">
+      <h3 className="text-xl font-bold mb-3 group-hover:text-blue-400 transition-colors">{component.name}</h3>
+      <p className="text-zinc-500 text-sm mb-6 flex-grow leading-relaxed">{component.description}</p>
+      
+      <div className="space-y-2 pt-4 border-t border-zinc-800">
+        {component.specs.map((spec, i) => (
+          <div key={i} className="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
+            <div className="w-1.5 h-1.5 rounded-full bg-blue-500/50 group-hover:bg-blue-500 transition-colors" />
+            {spec}
+          </div>
+        ))}
+      </div>
     </div>
   </motion.div>
 );
