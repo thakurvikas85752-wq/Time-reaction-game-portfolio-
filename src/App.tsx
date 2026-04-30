@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 
 // --- Types ---
 interface ComponentInfo {
@@ -624,6 +625,7 @@ export default function App() {
       </section>
 
       <Footer />
+      <Analytics />
     </div>
   );
 }
