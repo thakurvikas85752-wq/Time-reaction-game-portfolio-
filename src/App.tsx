@@ -47,6 +47,12 @@ const TEAM_MEMBERS: TeamMember[] = [
     role: "Principal Design Director",
     contribution: "Defined the visual language of the mobile application and handled the ergonomic design of the physical interface.",
     initials: "MH"
+  },
+  {
+    name: "Jaydeep Patel",
+    role: "Cloud Data Architect",
+    contribution: "Engineered the real-time synchronization layer and optimized the dashboard for ultra-low latency data visualization.",
+    initials: "JP"
   }
 ];
 
